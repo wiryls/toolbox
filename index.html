@@ -72,8 +72,19 @@
         border-color: var(--accent);
       }
       .card h2 {
+        display: flex;
+        align-items: baseline;
+        gap: 0.5rem;
         margin: 0 0 0.3rem;
         font-size: 1.05rem;
+      }
+      .tag {
+        padding: 0 0.35rem;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        color: var(--fg-mute);
+        font-size: 0.7rem;
+        font-weight: 400;
       }
       .card p {
         margin: 0;
@@ -90,14 +101,36 @@
     <h1>Toolbox</h1>
     <p class="muted">纯静态的浏览器小工具集合：无构建、无依赖、可离线。</p>
 
-    <!-- 新增工具：在此加一个 <li>。链接写「目录/index.html」，file:// 下也能跳转。 -->
-    <ul class="tools">
-      <li>
-        <a class="card" href="timestamp/index.html">
-          <h2>时间戳转换</h2>
-          <p>Unix 时间戳与本地时间、UTC、ISO 8601 互转，自动识别秒或毫秒。</p>
-        </a>
-      </li>
-    </ul>
+    <!-- 卡片由 tools.js 渲染：新增工具只改 tools.js，不动这个文件。 -->
+    <ul class="tools" id="tools"></ul>
+
+    <script src="tools.js"></script>
+    <script>
+      const list = document.getElementById("tools");
+
+      for (const tool of window.TOOLS || []) {
+        const link = document.createElement("a");
+        link.className = "card";
+        link.href = `${tool.slug}/index.html`;
+
+        const title = document.createElement("h2");
+        title.textContent = tool.name;
+        if (tool.needsServer) {
+          const tag = document.createElement("span");
+          tag.className = "tag";
+          tag.textContent = "需 HTTP";
+          title.append(tag);
+        }
+
+        const desc = document.createElement("p");
+        desc.textContent = tool.desc;
+
+        link.append(title, desc);
+
+        const item = document.createElement("li");
+        item.append(link);
+        list.append(item);
+      }
+    </script>
   </body>
 </html>

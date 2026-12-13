@@ -1,29 +1,27 @@
 # Toolbox
 
-纯静态的浏览器小工具集合：无构建、无依赖、无后端。每个工具一个目录，双击 `index.html`
-即可使用，也能原样部署到任意静态托管。
-
-## 结构
+纯静态的浏览器工具集合：无构建、无依赖、无后端。
 
 ```
-index.html     导航首页
-timestamp/     示例工具：时间戳转换（index.html + style.css + script.js）
-.nojekyll      关闭 GitHub Pages 的 Jekyll 处理
+index.html     导航（内容由 tools.js 渲染，不必改这里）
+tools.js       工具索引
+token-viewer/  Token 查看器
+.nojekyll      GitHub Pages 用
 ```
 
-## 约定
+## 新增工具
 
-- 一个工具一个目录，入口固定为 `<工具>/index.html`；样式与脚本放同目录，**工具自包含**，
-  不跨目录引用文件。
-- 站内链接写完整文件名（`timestamp/index.html`、`../index.html`）。写成 `timestamp/`
-  这类目录式链接时，`file://` 下会退化成目录列表。
-- 原生 HTML/CSS/JS，不引入打包器、npm 依赖或 CDN 资源；计算全在浏览器内完成。
+1. 建目录 `my-tool/`，入口固定为 `my-tool/index.html`，资源一律用相对路径。
+2. 在 `tools.js` 里加一条 `{ slug, name, desc }`，顺序即展示顺序。
 
-## 新增一个工具
+## 本地打开
 
-1. 建目录 `my-tool/`，写 `index.html`（顶部放 `<a href="../index.html">← Toolbox</a>`）。
-2. 在根 `index.html` 的 `<ul class="tools">` 里加一项 `<li>`，链接写 `my-tool/index.html`。
+`index.html` 直接双击即可（无 fetch、无 module）。但用了 ES module / Worker / fetch 的工具
+必须走 HTTP，`tools.js` 里标了 `needsServer: true` 的就是这类：
 
-## 部署
+```bash
+uv run --no-project --python 3.13 python -m http.server 8000
+# 打开 http://127.0.0.1:8000/
+```
 
-GitHub Pages：Settings → Pages → Source 选 “Deploy from a branch”，`main` / `/ (root)`。
+部署：GitHub Pages，`main` / `/ (root)`。

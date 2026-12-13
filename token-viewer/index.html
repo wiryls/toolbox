@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title data-i18n="title">Token 查看器</title>
+  <script>
+    try {
+      const theme = localStorage.getItem("prompt-tokens.theme");
+      if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="./src/styles.css">
+  <script type="module" src="./src/app.mjs"></script>
+</head>
+<body>
+  <main>
+    <header class="page-header">
+      <h1 data-i18n="title"></h1>
+      <div class="preferences" id="preferences" role="group" data-i18n-label="preferences" hidden>
+        <button type="button" id="language-toggle" data-i18n="languageButton" data-i18n-title="switchLanguage" data-i18n-label="switchLanguage"></button>
+        <button type="button" class="icon-button" id="theme-toggle" data-i18n-label="darkMode">
+          <svg id="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 13.3A9 9 0 0 1 10.7 3.1a9 9 0 1 0 10.2 10.2Z"/></svg>
+          <svg id="sun" viewBox="0 0 24 24" aria-hidden="true" hidden><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
+        </button>
+      </div>
+    </header>
+    <noscript>请启用 JavaScript，并通过 HTTP 打开本页面。</noscript>
+    <div class="toolbar">
+      <div class="model-tools">
+        <span class="readout token-counts">
+          <span id="counts"></span>
+          <span id="activity" role="progressbar" hidden><span aria-hidden="true">◴</span></span>
+        </span>
+        <div class="toolbar-field">
+          <label class="label" id="tokenizer-label" for="choose-model" data-i18n="tokenizer"></label>
+          <button type="button" id="choose-model" aria-labelledby="tokenizer-label model-name" data-i18n-title="chooseModelHint">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a1 1 0 0 1 1-1h5l2 3h8a1 1 0 0 1 1 1v2M3 7v12m0 0 3-9h16l-3 9z"/></svg>
+            <span id="model-name" title="DeepSeek-V4.1-Flash">DeepSeek-V4.1-Flash</span>
+          </button>
+        </div>
+        <input type="file" id="model-file" accept=".json,application/json" hidden>
+        <button type="button" id="reset-model" data-i18n="resetModel" hidden></button>
+      </div>
+      <div class="copy-tools">
+        <div class="toolbar-field">
+          <label class="label" for="delimiter" data-i18n="delimiter"></label>
+          <input id="delimiter" type="text" value="|" maxlength="32" spellcheck="false" autocomplete="off" autocapitalize="off">
+        </div>
+        <button type="button" id="copy" data-i18n="copy" disabled></button>
+      </div>
+    </div>
+    <div class="workspace">
+      <div id="editor"></div>
+      <aside class="inspector" data-i18n-label="inspector">
+        <p id="idle" class="hint" data-i18n="idle"></p>
+        <div id="details" hidden>
+          <div class="inspector-head">
+            <code id="ordinal" data-i18n-title="ordinal"><strong id="ordinal-current"></strong><span id="ordinal-total"></span></code>
+            <div class="inspector-actions" id="inspector-actions" hidden>
+              <button type="button" class="icon-button" id="jump" data-i18n-title="jump" data-i18n-label="jump">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>
+              </button>
+              <button type="button" class="icon-button" id="pin" data-i18n-title="pinHint" data-i18n-label="unpin">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 9V4h1V2H7v2h1v5l-3 4v2h14v-2zM12 15v7"/></svg>
+              </button>
+            </div>
+          </div>
+          <p class="token-ids">Token ID <span id="token-id"></span></p>
+          <div class="hex-view" id="hex-view">
+            <table data-i18n-label="hexTable">
+              <thead><tr>
+                <th scope="col" data-i18n-title="offsetHint" data-i18n="offset"></th>
+                <th scope="col" data-i18n="character"></th>
+                <th scope="col">HEX</th>
+              </tr></thead>
+              <tbody id="hex-rows"></tbody>
+            </table>
+          </div>
+          <p class="hint" id="token-note" hidden></p>
+        </div>
+      </aside>
+    </div>
+    <output id="status" class="hint"></output>
+    <dialog id="copy-dialog" aria-labelledby="copy-label">
+      <label for="copy-text" id="copy-label" data-i18n="copyFallback"></label>
+      <textarea id="copy-text" readonly></textarea>
+      <form method="dialog"><button data-i18n="close"></button></form>
+    </dialog>
+  </main>
+</body>
+</html>
