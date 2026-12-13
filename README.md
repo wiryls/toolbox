@@ -1,40 +1,33 @@
 # Toolbox
 
-浏览器里跑的小工具集合：纯静态、无构建、无依赖。
-站点 <https://wiryls.github.io/toolbox/>，打开即用。
+浏览器里跑的静态工具集合（数据留存于浏览器本地）
+
+在线使用：<https://wiryls.github.io/toolbox/>
 
 ## 工具
 
-- **[Token 查看器](token-viewer/)** — 查看 token 边界、ID 与 UTF-8 字节，可导入本地 `tokenizer.json`。
+- [Token 查看器](https://wiryls.github.io/toolbox/token-viewer/)：查看 token 边界、ID 与 UTF-8 字节，可导入本地 `tokenizer.json`。
 
 ## 开发
 
-每个工具一个目录，入口固定为 `<工具>/index.html`，内部资源一律用相对路径：
+1. 创建 `<slug>/index.html`，注意确保使用相对路径。
+2. 更新 `tools.js`，追加一项：`slug` 填目录名，`name` 和 `desc` 各写 `zh-CN` 与 `en`。
 
-```
-index.html       首页，卡片由 tools.js 渲染，不手改
-tools.js         工具清单：slug / name / desc（后两者各存 zh-CN 与 en）
-token-viewer/    工具本体（index.html + src/ + vendor/）
-```
+> 备注：
+>
+> - 主题与语言参考 `localStorage` 的 `prompt-tokens.theme`、`prompt-tokens.language`
+> - 配色沿用 `token-viewer/src/styles.css` 的设计变量。
 
-新增工具：
+## 测试
 
-1. 建 `my-tool/`，写 `my-tool/index.html`。
-2. 在 `tools.js` 追加一条，数组顺序即首页顺序：
-   `{ slug: "my-tool", name: { "zh-CN": "…", en: "…" }, desc: { "zh-CN": "…", en: "…" } }`
-3. 同步本文件「工具」一节。
-
-本地调试（浏览器不允许 `file://` 加载 module 与 Worker，一律走 HTTP）：
+浏览器不允许 `file://` 加载 module 和 Worker，需要开启静态服务器，例如：
 
 ```bash
-uv run --no-project --python 3.13 python -m http.server 8000
-# 或任意静态服务器，然后访问 http://127.0.0.1:8000/
+uv run --no-project --python 3.13 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-样式：设计变量（`--paper`、`--accent`、`--radius` 等）以 `token-viewer/src/styles.css` 为准，
-首页 `index.html` 内联了一份副本，改配色时两处同步。
+然后打开 <http://127.0.0.1:8000/>。
 
 ## 许可
 
-MIT，见 [LICENSE](LICENSE)。第三方组件的许可全文保留在 `token-viewer/vendor/` 各目录内
-（CodeMirror 为 MIT，Hugging Face Tokenizers.js 为 Apache-2.0，DeepSeek tokenizer 为 MIT）。
+MIT，见 [LICENSE](LICENSE)。第三方组件的许可全文在 `token-viewer/vendor/`。
