@@ -5,8 +5,7 @@
 
 ## 工具
 
-- **[Token 查看器](token-viewer/)** — 查看文本在当前分词器下的 token 边界、ID 与 UTF-8 字节，
-  可导入本地 `tokenizer.json`。
+- **[Token 查看器](token-viewer/)** — 查看 token 边界、ID 与 UTF-8 字节，可导入本地 `tokenizer.json`。
 
 ## 开发
 
@@ -14,7 +13,7 @@
 
 ```
 index.html       首页，卡片由 tools.js 渲染，不手改
-tools.js         工具清单：slug / name / desc / needsServer
+tools.js         工具清单：slug / name / desc
 token-viewer/    工具本体（index.html + src/ + vendor/）
 ```
 
@@ -22,8 +21,7 @@ token-viewer/    工具本体（index.html + src/ + vendor/）
 
 1. 建 `my-tool/`，写 `my-tool/index.html`。
 2. 在 `tools.js` 追加 `{ slug: "my-tool", name: "…", desc: "一句话" }`，数组顺序即首页顺序。
-3. 用了 ES module、Worker 或 fetch 的工具补 `needsServer: true`，这类工具不能走 `file://`。
-4. 同步本文件「工具」一节。
+3. 同步本文件「工具」一节。
 
 本地调试（浏览器不允许 `file://` 加载 module 与 Worker，一律走 HTTP）：
 
