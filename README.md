@@ -13,14 +13,15 @@
 
 ```
 index.html       首页，卡片由 tools.js 渲染，不手改
-tools.js         工具清单：slug / name / desc
+tools.js         工具清单：slug / name / desc（后两者各存 zh-CN 与 en）
 token-viewer/    工具本体（index.html + src/ + vendor/）
 ```
 
 新增工具：
 
 1. 建 `my-tool/`，写 `my-tool/index.html`。
-2. 在 `tools.js` 追加 `{ slug: "my-tool", name: "…", desc: "一句话" }`，数组顺序即首页顺序。
+2. 在 `tools.js` 追加一条，数组顺序即首页顺序：
+   `{ slug: "my-tool", name: { "zh-CN": "…", en: "…" }, desc: { "zh-CN": "…", en: "…" } }`
 3. 同步本文件「工具」一节。
 
 本地调试（浏览器不允许 `file://` 加载 module 与 Worker，一律走 HTTP）：

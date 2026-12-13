@@ -6,7 +6,7 @@
     <meta name="color-scheme" content="light dark" />
     <title>Toolbox</title>
     <script>
-      // 与 token-viewer 共用主题偏好，切换后两边一致。
+      // 与 token-viewer 共用主题和语言偏好，切换后各页一致。
       try {
         const theme = localStorage.getItem("prompt-tokens.theme");
         if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
@@ -66,24 +66,29 @@
         justify-content: space-between;
         gap: 0.75rem;
       }
-      button {
-        border: 0;
-        font: inherit;
-        cursor: pointer;
+      .preferences {
+        display: flex;
+        align-items: center;
       }
-      .icon-button {
+      button {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: var(--control);
         min-height: var(--control);
-        padding: 0;
+        padding: 0 0.625rem;
+        border: 0;
         background: transparent;
         color: var(--muted);
+        font: 550 var(--ui)/1.3 system-ui, sans-serif;
+        cursor: pointer;
       }
-      .icon-button:hover {
+      button:enabled:hover {
         color: var(--accent);
         background: var(--tint);
+      }
+      .icon-button {
+        width: var(--control);
+        padding: 0;
       }
       .icon-button svg {
         flex: none;
@@ -131,9 +136,14 @@
         color: var(--muted);
         font-size: var(--small);
       }
+      @media (pointer: coarse) {
+        :root {
+          --control: 2.75rem;
+        }
+      }
       @media (prefers-reduced-motion: no-preference) {
-        .tool,
-        .icon-button {
+        button,
+        .tool {
           transition: background-color 140ms ease-out, color 140ms ease-out;
         }
       }
@@ -143,8 +153,9 @@
     <main>
       <header class="page-header">
         <h1>Toolbox</h1>
-        <div class="preferences">
-          <button type="button" class="icon-button" id="theme-toggle" aria-label="深色模式">
+        <div class="preferences" role="group" id="preferences">
+          <button type="button" id="language-toggle"></button>
+          <button type="button" class="icon-button" id="theme-toggle">
             <svg id="moon" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M20.9 13.3A9 9 0 0 1 10.7 3.1a9 9 0 1 0 10.2 10.2Z" />
             </svg>
@@ -156,15 +167,52 @@
         </div>
       </header>
 
-      <!-- 卡片由 tools.js 渲染：新增工具只改 tools.js，不动这个文件。 -->
+      <!-- 列表由 tools.js 渲染：新增工具只改 tools.js，不动这个文件。 -->
       <ul class="tools" id="tools"></ul>
     </main>
 
     <script src="tools.js"></script>
     <script>
+      const messages = {
+        "zh-CN": {
+          languageButton: "EN",
+          switchLanguage: "切换到英语",
+          preferences: "显示设置",
+          darkMode: "深色模式",
+          toLight: "切换到浅色模式",
+          toDark: "切换到深色模式",
+        },
+        en: {
+          languageButton: "中文",
+          switchLanguage: "Switch to Chinese",
+          preferences: "Display settings",
+          darkMode: "Dark mode",
+          toLight: "Switch to light mode",
+          toDark: "Switch to dark mode",
+        },
+      };
+
       const root = document.documentElement;
+      const list = document.getElementById("tools");
+      const preferences = document.getElementById("preferences");
+      const languageToggle = document.getElementById("language-toggle");
       const themeToggle = document.getElementById("theme-toggle");
       const systemDark = matchMedia("(prefers-color-scheme: dark)");
+
+      let locale = "zh-CN";
+      try {
+        if (localStorage.getItem("prompt-tokens.language") === "en") locale = "en";
+      } catch {}
+
+      function t(key) {
+        return messages[locale][key];
+      }
+
+      function savePreference(key, value) {
+        try {
+          localStorage.setItem(`prompt-tokens.${key}`, value);
+        } catch {}
+      }
 
       function isDark() {
         return root.dataset.theme ? root.dataset.theme === "dark" : systemDark.matches;
@@ -173,43 +221,60 @@
       function updateThemeButton() {
         const dark = isDark();
         themeToggle.setAttribute("aria-pressed", String(dark));
-        themeToggle.title = dark ? "切换到浅色模式" : "切换到深色模式";
+        themeToggle.setAttribute("aria-label", t("darkMode"));
+        themeToggle.title = t(dark ? "toLight" : "toDark");
         document.getElementById("moon").toggleAttribute("hidden", dark);
         document.getElementById("sun").toggleAttribute("hidden", !dark);
       }
 
+      function renderTools() {
+        list.replaceChildren();
+
+        for (const tool of window.TOOLS || []) {
+          const link = document.createElement("a");
+          link.className = "tool";
+          link.href = `${tool.slug}/index.html`;
+
+          const name = document.createElement("span");
+          name.className = "name";
+          name.textContent = tool.name[locale] ?? tool.name["zh-CN"];
+
+          const desc = document.createElement("span");
+          desc.className = "desc";
+          desc.textContent = tool.desc[locale] ?? tool.desc["zh-CN"];
+
+          link.append(name, desc);
+
+          const item = document.createElement("li");
+          item.append(link);
+          list.append(item);
+        }
+      }
+
+      function applyLanguage() {
+        root.lang = locale;
+        preferences.setAttribute("aria-label", t("preferences"));
+        languageToggle.textContent = t("languageButton");
+        languageToggle.setAttribute("aria-label", t("switchLanguage"));
+        languageToggle.title = t("switchLanguage");
+        updateThemeButton();
+        renderTools();
+      }
+
+      languageToggle.addEventListener("click", () => {
+        locale = locale === "en" ? "zh-CN" : "en";
+        savePreference("language", locale);
+        applyLanguage();
+      });
+
       themeToggle.addEventListener("click", () => {
         root.dataset.theme = isDark() ? "light" : "dark";
-        try {
-          localStorage.setItem("prompt-tokens.theme", root.dataset.theme);
-        } catch {}
+        savePreference("theme", root.dataset.theme);
         updateThemeButton();
       });
 
       systemDark.addEventListener("change", updateThemeButton);
-      updateThemeButton();
-
-      const list = document.getElementById("tools");
-
-      for (const tool of window.TOOLS || []) {
-        const link = document.createElement("a");
-        link.className = "tool";
-        link.href = `${tool.slug}/index.html`;
-
-        const name = document.createElement("span");
-        name.className = "name";
-        name.textContent = tool.name;
-
-        const desc = document.createElement("span");
-        desc.className = "desc";
-        desc.textContent = tool.desc;
-
-        link.append(name, desc);
-
-        const item = document.createElement("li");
-        item.append(link);
-        list.append(item);
-      }
+      applyLanguage();
     </script>
   </body>
 </html>
